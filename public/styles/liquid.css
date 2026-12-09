@@ -1,0 +1,340 @@
+/* ══════════════════════════════════════════════════════════════
+   LIQUID GLASS — un seul système de verre pour toutes les surfaces
+   Chargé APRÈS style.css : ne fait que surcharger les surfaces.
+   Opacité 12 % · réfraction 50 (filtre SVG #lg-refraction,
+   Chromium uniquement, classe .lg-refraction posée dans v_entete).
+   Fond : quadrillage technique fixe, que les bords du verre déforment.
+   ══════════════════════════════════════════════════════════════ */
+
+:root,
+[data-theme="dark"]{
+    --lg-fill:rgba(255,255,255,.12);             /* opacité 12 % */
+    --lg-fill-hover:rgba(255,255,255,.16);
+    --lg-fill-strong:rgba(255,255,255,.12);
+    --lg-sheen:linear-gradient(transparent,transparent);
+    --lg-rim:rgba(255,255,255,.30);
+    --lg-spec:rgba(255,255,255,.60);
+    --lg-low:rgba(0,0,0,.45);
+    --lg-glow:inset 0 0 22px rgba(255,255,255,.07);   /* lueur interne : on voit la forme du verre */
+    --lg-shadow:0 18px 50px rgba(0,0,0,.60);
+    --lg-shadow-sm:0 8px 22px rgba(0,0,0,.50);
+    --lg-blur:none;                              /* pas de flou : seule la réfraction déforme */
+    --grid-fond:#0b0c0e;
+    --grid-fin:rgba(255,255,255,.065);
+    --grid-fort:rgba(255,255,255,.13);
+    /* textes secondaires plus lisibles sur le fond noir */
+    --t2:#b0b0b0;
+    --t3:#8c8c8c;
+    --t4:#5e5e5e;
+
+    /* variables existantes réaccordées sur le verre */
+    --input-bg:rgba(255,255,255,.06);
+    --input-border:rgba(255,255,255,.14);
+    --input-focus-bg:rgba(255,255,255,.10);
+    --input-focus-border:rgba(255,255,255,.34);
+    --btn-bg:rgba(255,255,255,.90);
+    --btn-color:#0d0d14;
+    --btn-hover:#fff;
+    --overlay-bg:rgba(6,6,12,.35);
+    --notification-bg:rgba(20,20,32,.55);
+}
+
+[data-theme="light"]{
+    --lg-fill:rgba(255,255,255,.14);
+    --lg-fill-hover:rgba(255,255,255,.2);
+    --lg-fill-strong:rgba(255,255,255,.14);
+    --lg-sheen:linear-gradient(transparent,transparent);
+    --lg-rim:rgba(0,0,0,.20);
+    --lg-spec:rgba(255,255,255,1);
+    --lg-low:rgba(0,0,0,.12);
+    --lg-glow:inset 0 0 22px rgba(255,255,255,.6);
+    --lg-shadow:0 18px 44px rgba(20,20,40,.18);
+    --lg-shadow-sm:0 8px 20px rgba(20,20,40,.14);
+    --grid-fond:#f4f4f1;
+    --grid-fin:rgba(0,0,0,.07);
+    --grid-fort:rgba(0,0,0,.14);
+    --t3:#6f6f6f;
+
+    --input-bg:rgba(255,255,255,.55);
+    --input-border:rgba(255,255,255,.85);
+    --input-focus-bg:rgba(255,255,255,.80);
+    --input-focus-border:rgba(99,102,241,.45);
+    --btn-bg:rgba(17,17,26,.88);
+    --btn-color:#fff;
+    --btn-hover:#000;
+    --overlay-bg:rgba(240,240,250,.35);
+    --notification-bg:rgba(255,255,255,.65);
+}
+
+/* ── Fond : quadrillage technique fixe (traits fins 32 px, forts 160 px) ── */
+body::before{
+    content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-color:var(--grid-fond);
+    background-image:
+        linear-gradient(var(--grid-fort) 1px,transparent 1px),
+        linear-gradient(90deg,var(--grid-fort) 1px,transparent 1px),
+        linear-gradient(var(--grid-fin) 1px,transparent 1px),
+        linear-gradient(90deg,var(--grid-fin) 1px,transparent 1px);
+    background-size:160px 160px,160px 160px,32px 32px,32px 32px;
+    background-position:-1px -1px;
+}
+
+/* Les anciens fonds opaques, halos et orbes lumineux masquaient le quadrillage */
+.hero{background:transparent}
+.hero-orbs,.page-section::before,.content::before{display:none}
+
+/* ── Réfraction (Chromium) : lentille sur les bords des surfaces principales ──
+   --lg-filtre = filtre SVG propre à l'élément, posé par public/js/refraction.js.
+   Chaque filtre est recalculé quand le fond bouge (défilement) : on le réserve aux
+   grandes surfaces peu nombreuses. Cartes produit : seulement au survol. */
+.lg-refraction :is(header,.stat,.hero-label,.btn-verre,.cat-accueil,
+.product-modal,.panier-panel,.contact-form-wrapper,.contact-info-card,.login-box,
+.admin-stat-card,.admin-card),
+.lg-refraction .product-card:hover{
+    -webkit-backdrop-filter:var(--lg-filtre,none);
+    backdrop-filter:var(--lg-filtre,none);
+}
+
+/* ── Recette « verre liquide » (toutes les surfaces) ──────────
+   reflet en dégradé + teinte · flou + saturation · liseré clair ·
+   reflet spéculaire en haut · ombre interne en bas · ombre portée */
+header,
+.stat,
+.hero-label,
+.theme-toggle,
+.cart-btn,
+.section-cat-link,
+.product-card,
+.btn-cart,
+.product-modal,
+.product-modal-close,
+.notification,
+.panier-panel,
+.panier-close,
+.panier-item-remove,
+.panier-qte,
+.panier-vider,
+.contact-form-wrapper,
+.contact-info-card,
+.login-box,
+.admin-stat-card,
+.admin-chart-section,
+.admin-card,
+.admin-overview,
+.admin-logout,
+.cat-card,
+.message,
+fieldset,
+table,
+footer,
+.commande-ok li,
+.btn-verre,
+.cat-accueil{
+    background:var(--lg-sheen),var(--lg-fill);
+    -webkit-backdrop-filter:var(--lg-blur);
+    backdrop-filter:var(--lg-blur);
+    border:1px solid var(--lg-rim);
+    box-shadow:
+        inset 0 1px 0 var(--lg-spec),
+        inset 0 -1px 0 var(--lg-low),
+        var(--lg-glow),
+        var(--lg-shadow);
+}
+
+/* Petits éléments : ombre plus courte */
+.stat,.hero-label,.theme-toggle,.cart-btn,.section-cat-link,.btn-cart,
+.product-modal-close,.panier-close,.panier-item-remove,.panier-qte,.panier-vider,
+.admin-logout,.commande-ok li{
+    box-shadow:inset 0 1px 0 var(--lg-spec),inset 0 -1px 0 var(--lg-low),var(--lg-glow),var(--lg-shadow-sm);
+}
+
+/* Panneaux riches en texte : verre plus dense pour la lisibilité */
+.product-modal,.panier-panel{background:var(--lg-sheen),var(--lg-fill-strong)}
+
+/* Survol : la goutte s'éclaire et se soulève */
+.product-card:hover,.contact-info-card:hover,.admin-card:hover,.cat-card:hover,.admin-stat-card:hover,
+.section-cat-link:hover,.section-cat-link.active,.theme-toggle:hover,.cart-btn:hover,.btn-cart:hover,
+.panier-close:hover,.product-modal-close:hover,.admin-logout:hover{
+    background:var(--lg-sheen),var(--lg-fill-hover);
+    border-color:var(--lg-spec);
+}
+.btn-cart:hover i,.cart-btn:hover i{color:var(--white)}
+
+/* ── Boutons principaux : pastille de verre lumineuse ──────── */
+.btn-main,
+.btn-primary,
+input[type="submit"],
+.panier-checkout,
+.btn-modal-cart,
+.btn-modal-free,
+.commande-lien{
+    background:var(--lg-sheen),var(--btn-bg);
+    color:var(--btn-color);
+    border:1px solid var(--lg-rim);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(0,0,0,.12),var(--lg-shadow-sm);
+    transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,background .2s;
+}
+.btn-main:hover,.btn-primary:hover,input[type="submit"]:hover,
+.panier-checkout:hover:not(:disabled),.btn-modal-cart:hover,.btn-modal-free:hover{
+    transform:translateY(-1px) scale(1.03);
+    background:var(--lg-sheen),var(--btn-hover);
+}
+.btn-main:active,.btn-primary:active,input[type="submit"]:active,.panier-checkout:active:not(:disabled){transform:scale(.97)}
+
+/* ── Proportions ───────────────────────────────────────────── */
+header{border-radius:22px}
+.hero-label{border-radius:980px}
+.stat{border-radius:18px}
+
+/* Grille de cartes produit (au lieu de bandes pleine largeur) */
+.products-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:22px;
+    background:none;border:0;border-radius:0;overflow:visible;
+}
+.product-card{
+    display:flex;flex-direction:column;
+    border-radius:24px;overflow:hidden;
+    transition:transform .25s ease,box-shadow .25s ease,background .25s;
+}
+.product-card:hover{transform:translateY(-4px)}
+.product-img{
+    aspect-ratio:4/3;height:auto;min-height:0;flex:none;
+    border-bottom:1px solid var(--lg-rim);
+}
+.product-body{padding:18px 20px 20px;flex:1;justify-content:flex-start}
+.product-desc{min-height:2.9em}
+.product-action{margin-top:auto;padding-top:14px;justify-content:space-between}
+
+/* Modale produit */
+.product-modal{border-radius:28px}
+.product-modal-image{border-right:1px solid var(--lg-rim)}
+
+/* Panier : feuille de verre flottante */
+.panier-panel{
+    top:12px;right:12px;
+    height:calc(100vh - 24px);
+    border-radius:28px;
+    transform:translateX(calc(100% + 24px));
+}
+.panier-panel.open{transform:none}
+.panier-header,.panier-footer{border-color:var(--lg-rim)}
+.panier-item{border-color:var(--lg-rim);flex-direction:column;align-items:stretch;gap:10px}
+.panier-item-right{justify-content:space-between}
+.panier-item-price{white-space:nowrap;margin-left:auto}
+
+/* Pied de page : carte de verre flottante */
+footer{
+    width:calc(100% - 48px);max-width:var(--max);
+    margin:48px auto 20px;
+    border-radius:28px;
+}
+.footer-top{border-color:var(--lg-rim)}
+
+/* Tableaux admin */
+table{border-collapse:separate;border-spacing:0;border-radius:18px;overflow:hidden}
+table thead th{background:rgba(255,255,255,.05)}
+
+/* Cartes et formulaires */
+.contact-form-wrapper,.login-box,.admin-chart-section,.admin-overview,fieldset{border-radius:24px}
+.contact-info-card,.admin-stat-card,.admin-card,.cat-card{border-radius:20px}
+.notification{border-radius:980px}
+
+@media(max-width:900px){
+    header{border-radius:18px}
+    footer{width:calc(100% - 24px)}
+    .products-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+    .product-modal-image{border-right:0;border-bottom:1px solid var(--lg-rim)}
+}
+@media(max-width:480px){
+    header{border-radius:16px}
+    footer{width:calc(100% - 16px);border-radius:22px}
+    .products-grid{grid-template-columns:1fr 1fr;gap:12px}
+    .product-body{padding:12px 14px 14px}
+    .product-body h3{font-size:.92em}
+    .product-desc{display:none}
+    .panier-panel{top:8px;right:8px;height:calc(100vh - 16px);max-width:calc(100vw - 16px);border-radius:22px}
+}
+
+@media(prefers-reduced-motion:reduce){
+    body::before{animation:none}
+    .product-card:hover,.btn-main:hover{transform:none}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ACCUEIL — hero (texte + terminal en verre), catégories, nouveautés
+   Aucune animation canvas : tout est statique sauf le curseur.
+   ══════════════════════════════════════════════════════════════ */
+.accueil-hero{
+    max-width:var(--max);width:100%;margin:0 auto;
+    padding:150px 32px 72px;
+    display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;
+    min-height:min(100vh,860px);
+}
+.accueil-hero .hero-label{display:inline-flex;align-items:center;gap:8px;margin:0}
+.accueil-hero .hero-label i{font-size:1.2em}
+.accueil-titre{
+    font-size:clamp(2.3rem,4.6vw,3.9rem);font-weight:800;line-height:1.04;
+    letter-spacing:-.035em;color:var(--white);
+    margin:22px 0 18px;
+}
+.accueil-titre span{color:var(--t3)}
+.accueil-desc{font-size:1.05em;color:var(--t2);max-width:30em;margin-bottom:32px}
+.accueil-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.btn-verre{
+    display:inline-flex;align-items:center;
+    padding:13px 28px;border-radius:980px;
+    color:var(--white);font-weight:600;font-size:.9em;
+    transition:transform .2s cubic-bezier(.3,1.4,.5,1),border-color .2s;
+}
+.btn-verre:hover{transform:translateY(-1px) scale(1.03);border-color:var(--lg-spec)}
+.accueil-hero .hero-stats{justify-content:flex-start}
+
+/* Tore 3D seul, centré dans la colonne de droite */
+.accueil-hero-visuel{display:flex;align-items:center;justify-content:center}
+.tore{width:460px;height:460px;max-width:100%;pointer-events:none}
+.tore canvas{display:block;width:100%;height:100%}
+
+/* Sections */
+.accueil-section{max-width:var(--max);width:100%;margin:0 auto;padding:36px 32px}
+.accueil-section-tete{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px}
+.accueil-section h2{font-size:1.5em;font-weight:700;color:var(--white);letter-spacing:-.02em}
+.lien-tout{color:var(--t2);font-size:.88em;display:inline-flex;align-items:center;gap:4px;transition:color .2s}
+.lien-tout:hover{color:var(--white)}
+
+.cats-accueil{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cat-accueil{
+    display:flex;flex-direction:column;gap:6px;
+    padding:26px;border-radius:24px;
+    transition:transform .25s ease,border-color .25s;
+}
+.cat-accueil:hover{transform:translateY(-4px);border-color:var(--lg-spec)}
+.cat-accueil-icone{
+    width:52px;height:52px;margin-bottom:14px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:16px;border:1px solid var(--lg-rim);
+    font-size:1.6em;color:var(--white);
+}
+.cat-accueil h3{font-size:1.15em;font-weight:700;color:var(--white)}
+.cat-accueil p{color:var(--t3);font-size:.85em}
+.cat-accueil-fleche{margin-top:18px;color:var(--t2);font-size:.85em;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.cat-accueil:hover .cat-accueil-fleche{color:var(--white)}
+
+/* Carte produit en lien (accueil) : bouton panier en <button> */
+a.product-card{color:inherit}
+button.btn-cart{cursor:pointer;color:inherit;padding:0}
+
+@media(max-width:900px){
+    .accueil-hero{grid-template-columns:1fr;gap:24px;padding:110px 20px 48px;min-height:0}
+    .tore{width:340px;height:340px}
+    .accueil-section{padding:28px 20px}
+    .cats-accueil{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+    .accueil-hero{padding:96px 16px 40px}
+    .accueil-actions{flex-direction:column;align-items:stretch}
+    .accueil-actions a{justify-content:center;text-align:center}
+    .tore{width:280px;height:280px}
+    .accueil-section{padding:24px 16px}
+}
